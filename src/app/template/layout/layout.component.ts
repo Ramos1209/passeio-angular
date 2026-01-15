@@ -1,0 +1,39 @@
+import { Component, OnInit } from '@angular/core';
+import { LayoutProps } from './layoutProps';
+import { ActivatedRoute, Router } from '@angular/router';
+import { filter, map } from 'rxjs';
+
+@Component({
+  selector: 'app-layout',
+  templateUrl: './layout.component.html',
+  styleUrl: './layout.component.scss'
+})
+export class LayoutComponent implements OnInit{
+
+  props:  LayoutProps = { titulo:'', subTitulo:''}
+
+  constructor(
+    private router:Router,
+    private activatedRoute: ActivatedRoute
+  ){}
+  ngOnInit(): void {
+   this.router.events
+   .pipe(
+        filter( ()=>this.activatedRoute.firstChild !== null),
+        map(()=> this.obterPropriedadeLayout())
+      ).subscribe((props:LayoutProps) => this.props =props)
+  }
+
+  obterPropriedadeLayout():LayoutProps {
+
+   let rotaFilha = this.activatedRoute.firstChild;
+
+   while(rotaFilha?.firstChild){
+    rotaFilha = rotaFilha.firstChild
+   }
+   
+   return rotaFilha?.snapshot.data as LayoutProps
+  }
+
+
+}
